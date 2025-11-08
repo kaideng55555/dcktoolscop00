@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm install && bash ./update-timestamp.sh && npx vite build",
+  "outputDirectory": "dist",
+  "framework": "vite"
+}

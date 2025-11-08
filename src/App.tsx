@@ -1,129 +1,104 @@
-import React, { useState } from 'react';
-import { BullXEmbed } from './components/BullXEmbed';
-import { DangerZone } from './components/DangerZone';
-import { useBullXMetadata } from './hooks/useBullXMetadata';
-import './App.css';
+import { useEffect, useState } from "react";
+import MusicPlayer from "./components/MusicPlayer";
+import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";import { API_URL } from "./config";
+import MusicPlayer from "./components/MusicPlayer";
+import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
 
-function App() {
-  const [tokenAddress, setTokenAddress] = useState<string>('');
-  const [queryAddress, setQueryAddress] = useState<string>('');
-  
-  const { data: metadata, loading, error } = useBullXMetadata(
-    queryAddress || null
-  );
+export default function App() {
+  const [data, setData] = useState<any>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setQueryAddress(tokenAddress);
-  };
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        // Simulated API data
+        const mockData = {
+          liquidity: 4210,
+          volume: 152300,
+          holders: 887,
+        };
+        setData(mockData);
+      } catch (err) {
+        console.error("fetch error:", err);
+      }
+    }
+
+    fetchData();
+    const interval = setInterval(fetchData, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>🛠️ DCK Tools - BullX Integration</h1>
-        <p>Explore token metadata and trading with BullX integration</p>
-      </header>
+    <>
+      <MusicPlayer />
 
-      <main className="app-main">
-        <section className="section">
-          <h2>🔍 Token Metadata Lookup</h2>
-          <form onSubmit={handleSubmit} className="token-form">
-            <input
-              type="text"
-              placeholder="Enter token address (e.g., 0x123...)"
-              value={tokenAddress}
-              onChange={(e) => setTokenAddress(e.target.value)}
-              className="token-input"
-            />
-            <button type="submit" className="btn-primary">
-              Search
-            </button>
-          </form>
-
-          {queryAddress && (
-            <div className="metadata-result">
-              {loading && <p className="loading">Loading metadata...</p>}
-              
-              {error && (
-                <div className="error-box">
-                  <strong>Error:</strong> {error.message}
-                </div>
-              )}
-              
-              {metadata && !loading && (
-                <div className="metadata-card">
-                  <h3>Token Information</h3>
-                  <div className="metadata-grid">
-                    <div className="metadata-item">
-                      <strong>Address:</strong> {metadata.address}
-                    </div>
-                    {metadata.name && (
-                      <div className="metadata-item">
-                        <strong>Name:</strong> {metadata.name}
-                      </div>
-                    )}
-                    {metadata.symbol && (
-                      <div className="metadata-item">
-                        <strong>Symbol:</strong> {metadata.symbol}
-                      </div>
-                    )}
-                    {metadata.decimals && (
-                      <div className="metadata-item">
-                        <strong>Decimals:</strong> {metadata.decimals}
-                      </div>
-                    )}
-                    {metadata.priceUSD && (
-                      <div className="metadata-item">
-                        <strong>Price USD:</strong> ${metadata.priceUSD.toFixed(6)}
-                      </div>
-                    )}
-                    {metadata.marketCap && (
-                      <div className="metadata-item">
-                        <strong>Market Cap:</strong> ${metadata.marketCap.toLocaleString()}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              
-              {!metadata && !loading && !error && (
-                <div className="info-box">
-                  No metadata found for this address.
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-
-        <section className="section">
-          <h2>📊 BullX Trading Terminal</h2>
-          <BullXEmbed 
-            tokenAddress={queryAddress || undefined}
-            height="600px"
-          />
-        </section>
-
-        <DangerZone
-          title="On-Chain Actions"
-          description="Execute on-chain transactions. Always test on devnet first!"
-          defaultNetwork="devnet"
-          requireConfirmation={true}
-          confirmText="I understand this will execute real on-chain transactions"
+      <main
+        style={{
+          fontFamily: "Poppins, sans-serif",
+          background: "radial-gradient(circle at top, #0ff3, #111)",
+          color: "#0ff",
+          minHeight: "100vh",
+          padding: 40,
+          textShadow: "0 0 12px #0ff",
+          transition: "all 0.3s ease",
+        }}
+      >
+        <header
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
         >
-          <div className="action-buttons">
-            <button className="btn-danger">Create Token</button>
-            <button className="btn-danger">Mint Tokens</button>
-            <button className="btn-danger">Transfer Tokens</button>
-            <button className="btn-danger">Burn Tokens</button>
-          </div>
-        </DangerZone>
-      </main>
+          <h1>💎 DCK Tools Dashboard</h1>
+        </header>
 
-      <footer className="app-footer">
-        <p>DCK Tools v1.0.0 - Built with React, TypeScript, and Vite</p>
-      </footer>
-    </div>
+        {data ? (
+          <section style={{ marginTop: 40, textAlign: "center" }}>
+            <h2>📊 DCK Market Overview</h2>
+            <p>
+              Liquidity: <strong>{data.liquidity} SOL</strong>
+            </p>
+            <p>
+              Volume (24h): <strong>{data.volume} DCK</strong>
+            </p>
+            <p>
+              Holders: <strong>{data.holders}</strong>
+            </p>
+
+            <div style={{ width: "100%", maxWidth: 600, margin: "40px auto" }}>
+              <LineChart
+                width={600}
+                height={250}
+                data={[
+                  { name: "1h", value: data.volume * 0.8 },
+                  { name: "2h", value: data.volume * 0.9 },
+                  { name: "3h", value: data.volume },
+                  { name: "4h", value: data.volume * 1.1 },
+                  { name: "5h", value: data.volume * 1.3 },
+                ]}
+              >
+                <XAxis dataKey="name" stroke="#00ffff" />
+                <YAxis stroke="#00ffff" />
+                <Tooltip />
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#00ffff"
+                  strokeWidth={3}
+                  dot={false}
+                  animationDuration={1500}
+                />
+              </LineChart>
+            </div>
+
+            <p style={{ marginTop: 10, opacity: 0.7 }}>
+              🔄 Live stats syncing soon…
+            </p>
+          </section>
+        ) : (
+          <p>Loading live data...</p>
+        )}
+      </main>
+    </>
   );
 }
-
-export default App;

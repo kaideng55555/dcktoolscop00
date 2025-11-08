@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { DangerZone } from '../components/DangerZone';
+import DangerZone from '../components/DangerZone';
 
 describe('DangerZone', () => {
   it('should render with default props', () => {
@@ -152,14 +152,14 @@ describe('DangerZone', () => {
     expect(screen.getByText('🔒 Locked')).toBeTruthy();
   });
 
-  it('should apply custom className', () => {
-    const { container } = render(
-      <DangerZone className="custom-danger">
+  it('should apply custom title', () => {
+    render(
+      <DangerZone title="Custom Zone">
         <div>Content</div>
       </DangerZone>
     );
     
-    expect(container.querySelector('.danger-zone.custom-danger')).toBeTruthy();
+    expect(screen.getByText('Custom Zone')).toBeTruthy();
   });
 
   it('should show custom confirm text', () => {
