@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import MusicPlayer from "./components/MusicPlayer";
-import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";import { API_URL } from "./config";
-import MusicPlayer from "./components/MusicPlayer";
 import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
+import { API_URL } from "./config";
 
 export default function App() {
   const [data, setData] = useState<any>(null);
